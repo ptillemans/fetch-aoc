@@ -94,12 +94,14 @@ pub async fn fetch_input(cfg: &Config) -> Result<()> {
 
 const MAIN_TEMPLATE: &str = include_str!("../template/main.rs");
 const LIB_TEMPLATE: &str = include_str!("../template/lib.rs");
+const TEST_DATA_TEMPLATE: &str = include_str!("../template/test_data.rs");
 const CARGO_TEMPLATE: &str = include_str!("../template/Cargo.toml");
 
 fn create_template_engine(_cfg: &Config) -> Result<Handlebars<'_>> {
     let mut handlebars = Handlebars::new();
     handlebars.register_template_string("main_rs", MAIN_TEMPLATE)?;
     handlebars.register_template_string("lib_rs", LIB_TEMPLATE)?;
+    handlebars.register_template_string("test_data_rs", TEST_DATA_TEMPLATE)?;
     handlebars.register_template_string("cargo_toml", CARGO_TEMPLATE)?;
     Ok(handlebars)
 }
@@ -111,24 +113,26 @@ fn create_template_data(cfg: &Config) -> BTreeMap<String, String> {
     data
 }
 
-pub fn generate_main_rs(cfg: &Config) -> Result<()> {
+fn render_source_file(cfg: &Config, filename: &str, template: &str) -> Result<()> {
     let src_folder = PathBuf::from("src");
     fs::create_dir_all(src_folder.as_path()).context("Create src folder")?;
-    let filename = src_folder.join("main.rs");
+    let filename = src_folder.join(filename);
     let engine = create_template_engine(cfg)?;
     let data = create_template_data(cfg);
-    let main_rs = engine.render("main_rs", &data).context("Rendering source code")?;
+    let main_rs = engine.render(template, &data).context("Rendering source code")?;
     write_file(&cfg, &filename, &main_rs).context("Writing source code")
 }
 
+pub fn generate_main_rs(cfg: &Config) -> Result<()> {
+    render_source_file(&cfg, "main.rs", "main_rs")
+}
+
 pub fn generate_lib_rs(cfg: &Config) -> Result<()> {
-    let src_folder = PathBuf::from("src");
-    fs::create_dir_all(src_folder.as_path()).context("Create src folder")?;
-    let filename = src_folder.join("lib.rs");
-    let engine = create_template_engine(cfg)?;
-    let data = create_template_data(cfg);
-    let main_rs = engine.render("lib_rs", &data).context("Rendering source code")?;
-    write_file(&cfg, &filename, &main_rs).context("Writing source code")
+    render_source_file(&cfg, "lib.rs", "lib_rs")
+}
+
+pub fn generate_test_data_rs(cfg: &Config) -> Result<()> {
+    render_source_file(&cfg, "test_data.rs", "test_data_rs")
 }
 
 pub fn generate_cargo_toml(cfg: &Config) -> Result<()> {

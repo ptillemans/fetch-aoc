@@ -1,6 +1,9 @@
 #![feature(test)]
 use aoc_{{year}}_{{day}}::{AocError, InputModel};
 
+#[cfg(test)]
+mod test_data;
+
 const INPUT: &str = include_str!("../data/input.txt");
 
 
@@ -26,22 +29,8 @@ fn main() -> Result<(), AocError> {
 mod tests {
     extern crate test;
     use super::*;
+    use crate::test_data::*;
     use test::Bencher;
-
-    const TEST_INPUT: &str = "";
-
-    pub fn input_data() -> InputModel {
-        InputModel {
-        }
-    }
-
-    #[test]
-    fn test_parse() {
-        let actual = TEST_INPUT.parse::<InputModel>().unwrap();
-        let expected = input_data();
-
-        assert_eq!(actual, expected);
-    }
 
     #[test]
     fn test_part1() {
