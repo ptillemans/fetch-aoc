@@ -27,7 +27,7 @@ Installation
 
 Build and install it :
 
-    cargo install path=.
+    cargo install --path .
 
 You want to install it since you'll want to run it from your challenge folder.
 

@@ -53,6 +53,7 @@ pub async fn fetch_page(cfg: &Config, page: &str) -> Result<String> {
         .get(url)
         .send()
         .await?
+        .error_for_status()?
         .text()
         .await
         .context("getting page from aoc site")
