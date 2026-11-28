@@ -61,6 +61,7 @@
             packages = [ rustToolchain ];
             # Lets rust-analyzer resolve std sources.
             RUST_SRC_PATH = "${rustToolchain}/lib/rustlib/src/rust/library";
+            RUST_BACKTRACE = "1";
           };
         }
       );
