@@ -7,7 +7,7 @@ use chrono::Datelike;
 use clap::Parser;
 use reqwest::{cookie::Jar, Url};
 use handlebars::Handlebars;
-use toml_edit::Document;
+use toml_edit::DocumentMut;
 
 #[derive(Parser)]
 #[command(author, version, long_about = None)]
@@ -145,9 +145,9 @@ pub fn generate_cargo_toml(cfg: &Config) -> Result<()> {
 
 pub fn add_member_to_workspace(cfg: &Config) -> Result<()> {
     let cargo_contents = fs::read_to_string("Cargo.toml")?;
-    let mut doc = cargo_contents.parse::<Document>().context("Parsing Cargo.toml")?;
+    let mut doc = cargo_contents.parse::<DocumentMut>().context("Parsing Cargo.toml")?;
     let members = doc["workspace"]["members"].as_array_mut().expect("updating members in workspace");
-    if !members.iter().any(|v| v.to_string() == project_name(&cfg).to_string()) {
+    if !members.iter().any(|v| v.as_str() == Some(project_name(&cfg).as_str())) {
         println!("Adding {} to workspace", project_name(&cfg));
         members.push(project_name(&cfg));
     }

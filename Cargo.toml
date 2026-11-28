@@ -6,12 +6,12 @@ edition = "2024"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-anyhow = { version = "1.0.66", features = ["backtrace"] }
-chrono = "0.4.22"
-clap = { version = "4.0.19", features = ["derive", "env"] }
-clap_derive = { version = "4.0.18", features = ["debug"] }
-html2md = "0.2.13"
-reqwest = { version = "0.11.22", default-features = false, features = ["cookies", "rustls-tls"] }
-tokio = { version = "1.24.2", features = ["full"] }
-handlebars = "4.3.5"
-toml_edit = { version = "0.15.0", features = ["easy", "perf"] }
+anyhow = { version = "1.0.105", features = ["backtrace"] }
+chrono = "0.4.45"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+clap_derive = { version = "4.6.9", features = ["debug"] }
+html2md = "0.2.17"
+reqwest = { version = "0.13.5", default-features = false, features = ["cookies", "rustls"] }
+tokio = { version = "1.54.1", features = ["full"] }
+handlebars = "6.4.4"
+toml_edit = "0.25.21"
