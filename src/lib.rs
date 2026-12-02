@@ -1,11 +1,9 @@
 use std::{path::PathBuf, collections::BTreeMap};
-use std::sync::Arc;
 use std::fs;
 
 use anyhow::{Context, Result};
 use chrono::Datelike;
 use clap::Parser;
-use reqwest::{cookie::Jar, Url};
 use handlebars::Handlebars;
 use toml_edit::DocumentMut;
 
@@ -37,27 +35,19 @@ impl Config {
     }
 }
 
-pub async fn fetch_page(cfg: &Config, page: &str) -> Result<String> {
-    let aoc_url = "https://adventofcode.com/".parse::<Url>().unwrap();
-    let cookie = format! {"session={}", cfg.session};
+pub fn fetch_page(cfg: &Config, page: &str) -> Result<String> {
+    let url = format!("https://adventofcode.com/{page}");
+    let cookie = format!("session={}", cfg.session);
 
-    let jar = Jar::default();
-    jar.add_cookie_str(&cookie, &aoc_url);
-    let client = reqwest::ClientBuilder::new()
-        .cookie_store(true)
-        .cookie_provider(Arc::new(jar))
-        .build()?;
-
-    let url = aoc_url.join(page)?;
-    client
-        .get(url)
-        .send()
-        .await?
-        .error_for_status()?
-        .text()
-        .await
-        .context("getting page from aoc site")
+    ureq::get(&url)
+        .header("Cookie", &cookie)
+        .call()
+        .with_context(|| format!("getting {url}"))?
+        .body_mut()
+        .read_to_string()
+        .context("reading page from aoc site")
 }
+
 fn project_name(cfg: &Config) -> String {
     format!("aoc-{}-{}", cfg.year, cfg.day)
 }
@@ -74,9 +64,9 @@ pub fn write_file(cfg: &Config, name: &PathBuf, contents: &str) -> Result<()> {
     }
 }
 
-pub async fn fetch_challenge(cfg: &Config) -> Result<()> {
+pub fn fetch_challenge(cfg: &Config) -> Result<()> {
     let path = format!("{}/day/{}", cfg.year, cfg.day);
-    let challenge = fetch_page(cfg, &path).await?;
+    let challenge = fetch_page(cfg, &path)?;
     let markdown = html2md::parse_html(&challenge);
     let data_folder = PathBuf::from("data");
     fs::create_dir_all(data_folder.as_path()).context("Create data folder")?;
@@ -85,9 +75,9 @@ pub async fn fetch_challenge(cfg: &Config) -> Result<()> {
     Ok(())
 }
 
-pub async fn fetch_input(cfg: &Config) -> Result<()> {
+pub fn fetch_input(cfg: &Config) -> Result<()> {
     let path = format!("{}/day/{}/input", cfg.year, cfg.day);
-    let input = fetch_page(cfg, &path).await?;
+    let input = fetch_page(cfg, &path)?;
     let filename = PathBuf::from("data/input.txt");
     write_file(&cfg, &filename, &input)?;
     Ok(())
